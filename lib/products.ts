@@ -1,0 +1,32 @@
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number; // in cents for Stripe
+  displayPrice: string;
+  image?: string; // URL to product image
+}
+
+export const products: Record<string, Product> = {
+  'cx-signature-lighter': {
+    id: 'cx-signature-lighter',
+    name: 'CX Signature Lighter',
+    description: 'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
+    price: 2500, // $25.00
+    displayPrice: '$25',
+  },
+  'cx-matte-black-lighter': {
+    id: 'cx-matte-black-lighter',
+    name: 'CX Matte Black Lighter',
+    description: 'Sleek matte finish with precision flame control. A statement piece for your collection.',
+    price: 3000, // $30.00
+    displayPrice: '$30',
+  },
+  'cx-gold-edition-lighter': {
+    id: 'cx-gold-edition-lighter',
+    name: 'CX Gold Edition Lighter',
+    description: 'Limited edition gold-accented lighter. Elegance meets function for the true connoisseur.',
+    price: 4000, // $40.00
+    displayPrice: '$40',
+  },
+};
