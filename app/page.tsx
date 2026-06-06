@@ -324,34 +324,35 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="products-grid reveal">
-            {Object.values(products).map((product) => (
-              <div className="product-card" key={product.id}>
-                <div className="product-image">
-                  <div className="product-image-placeholder">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                      <path d="M12 22c-4.97 0-9-2.69-9-6 0-4 4.5-8.5 6-11 .5 3 2.5 5 4 5s3-1.5 3-3c0 0 2 3 2 7 0 3.31-2.69 6-6 6z"/>
-                    </svg>
-                    <span>Product Image</span>
-                  </div>
-                </div>
-                <div className="product-info">
-                  <h3 className="product-name">{product.name}</h3>
-                  <p className="product-desc">{product.description}</p>
-                  <div className="product-bottom">
-                    <span className="product-price">{product.displayPrice}</span>
-                    <button
-                      className="btn-buy"
-                      onClick={() => handleBuy(product.id)}
-                      disabled={loadingProduct === product.id}
-                    >
-                      {loadingProduct === product.id ? 'Loading...' : 'Buy Now'}
-                    </button>
-                  </div>
+          {Object.values(products).map((product) => (
+            <div className="featured-product reveal" key={product.id}>
+              <div className="featured-product-image">
+                {/* PLACEHOLDER: Replace with product photo using <img> tag */}
+                <div className="product-image-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+                    <path d="M12 22c-4.97 0-9-2.69-9-6 0-4 4.5-8.5 6-11 .5 3 2.5 5 4 5s3-1.5 3-3c0 0 2 3 2 7 0 3.31-2.69 6-6 6z"/>
+                  </svg>
+                  <span>Product Image</span>
                 </div>
               </div>
-            ))}
-          </div>
+              <div className="featured-product-details">
+                <p className="section-label">Featured</p>
+                <h3 className="featured-product-name">{product.name}</h3>
+                <div className="divider" />
+                <p className="featured-product-desc">{product.description}</p>
+                <div className="featured-product-bottom">
+                  <span className="featured-product-price">{product.displayPrice}</span>
+                  <button
+                    className="btn-buy"
+                    onClick={() => handleBuy(product.id)}
+                    disabled={loadingProduct === product.id}
+                  >
+                    {loadingProduct === product.id ? 'Loading...' : 'Buy Now'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
