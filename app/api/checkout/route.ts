@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
       // Let Stripe Tax calculate sales tax from the shipping address.
       // Requires Stripe Tax to be enabled in the Dashboard (see setup notes).
-      automatic_tax: { enabled: false }, //update this once we have the store feature live
+      automatic_tax: { enabled: false }, //will enable once the Stripe account is live
 
       // Show the "Add promotion code" field at checkout.
       allow_promotion_codes: true,
@@ -46,8 +46,7 @@ export async function POST(request: NextRequest) {
               // General - Tangible Goods. Adjust in the Dashboard if a more
               // specific tax category fits.
               tax_code: 'txcd_99999999',
-              // Uncomment and add image URLs when you have product photos:
-              // images: [product.image],
+              images: product.image ? [product.image] : [],
             },
             unit_amount: product.price,
             // Tax is added on top of the listed price.
