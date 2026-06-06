@@ -1,10 +1,11 @@
-export interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: number; // in cents for Stripe
-  displayPrice: string;
-  image?: string; // URL to product image
+export const products: Record<string, Product> = {
+  'cx-signature-lighter': {
+    id: 'cx-signature-lighter',
+    name: 'CX Signature Lighter',
+    description: 'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
+    price: 2000, // $20.00
+    displayPrice: '$20',
+    image: 'https://christianxaviercigars.com/images/cx-signature-lighter.jpg',
 }
 
 export const products: Record<string, Product> = {
