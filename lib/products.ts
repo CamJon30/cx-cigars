@@ -12,7 +12,7 @@ export const products: Record<string, Product> = {
     id: 'cx-signature-lighter',
     name: 'CX Signature Lighter',
     description: 'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
-    price: 2500, // $20.00
+    price: 2000, // $20.00
     displayPrice: '$20',
   },
   /*'cx-matte-black-lighter': {
