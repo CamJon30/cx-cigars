@@ -1,20 +1,21 @@
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  displayPrice: string;
+  image?: string;
+}
+ 
 export const products: Record<string, Product> = {
   'cx-signature-lighter': {
     id: 'cx-signature-lighter',
     name: 'CX Signature Lighter',
-    description: 'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
-    price: 2000, // $20.00
+    description:
+      'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
+    price: 2000,
     displayPrice: '$20',
     image: 'https://christianxaviercigars.com/images/cx-signature-lighter.jpg',
-}
-
-export const products: Record<string, Product> = {
-  'cx-signature-lighter': {
-    id: 'cx-signature-lighter',
-    name: 'CX Signature Lighter',
-    description: 'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
-    price: 2000, // $20.00
-    displayPrice: '$20',
   },
   /*'cx-matte-black-lighter': {
     id: 'cx-matte-black-lighter',
