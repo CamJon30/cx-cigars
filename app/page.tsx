@@ -195,47 +195,20 @@ export default function Home() {
               </p>
             </div>
             <div className="about-image-wrapper">
-              {/* PLACEHOLDER: Replace with CX brand image */}
-              <div style={{
-                width: '100%',
-                height: '100%',
-                background: 'linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg-card))',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'column',
-                gap: '1rem',
-              }}>
-                <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', color: 'var(--color-text-muted)' }}>
-                  Brand Image
-                </span>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)', opacity: 0.6 }}>
-                  Replace with CX photo
-                </span>
-              </div>
+              <img
+                src="/images/cx-logo.png"
+                alt="Christian Xavier Cigars logo"
+                style={{ objectFit: 'contain', background: 'var(--color-bg)' }}
+              />
             </div>
           </div>
 
           <div className="founders-grid reversed reveal">
             <div className="about-image-wrapper">
-              {/* PLACEHOLDER: Replace with founders photo */}
-              <div style={{
-                width: '100%',
-                height: '100%',
-                background: 'linear-gradient(135deg, var(--color-bg-card), var(--color-bg-elevated))',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'column',
-                gap: '1rem',
-              }}>
-                <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', color: 'var(--color-text-muted)' }}>
-                  Founders Photo
-                </span>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)', opacity: 0.6 }}>
-                  Christian &amp; Cameron
-                </span>
-              </div>
+              <img
+                src="/images/founders.jpg"
+                alt="Christian and Cameron, founders of Christian Xavier Cigars"
+              />
             </div>
             <div>
               <p className="section-label">The Founders</p>
