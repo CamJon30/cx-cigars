@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
       // Let Stripe Tax calculate sales tax from the shipping address.
       // Requires Stripe Tax to be enabled in the Dashboard (see setup notes).
-      automatic_tax: { enabled: true },
+      automatic_tax: { enabled: false }, //update this once we have the store feature live
 
       // Show the "Add promotion code" field at checkout.
       allow_promotion_codes: true,
