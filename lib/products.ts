@@ -12,10 +12,10 @@ export const products: Record<string, Product> = {
     id: 'cx-signature-lighter',
     name: 'CX Signature Lighter',
     description: 'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
-    price: 2500, // $25.00
-    displayPrice: '$25',
+    price: 2500, // $20.00
+    displayPrice: '$20',
   },
-  'cx-matte-black-lighter': {
+  /*'cx-matte-black-lighter': {
     id: 'cx-matte-black-lighter',
     name: 'CX Matte Black Lighter',
     description: 'Sleek matte finish with precision flame control. A statement piece for your collection.',
@@ -28,5 +28,5 @@ export const products: Record<string, Product> = {
     description: 'Limited edition gold-accented lighter. Elegance meets function for the true connoisseur.',
     price: 4000, // $40.00
     displayPrice: '$40',
-  },
+  },*/
 };
