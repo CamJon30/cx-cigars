@@ -263,22 +263,23 @@ export default function Home() {
           </div>
 
           <div className="hop-download reveal">
-            <p>Download House of Pairings and transform how you experience premium cigars and fine spirits.</p>
+            <p className="hop-coming-soon-label">Coming Soon</p>
+            <p>House of Pairings is being built for iOS and Android. Stay tuned for launch updates.</p>
             <div className="store-buttons">
-              <a href="#" className="store-btn" aria-label="Download on App Store">
+              <span className="store-btn store-btn-disabled" aria-label="App Store coming soon">
                 <IconApple />
                 <div className="store-btn-text">
-                  <small>Download on the</small>
+                  <small>Coming soon to</small>
                   <span>App Store</span>
                 </div>
-              </a>
-              <a href="#" className="store-btn" aria-label="Get it on Google Play">
+              </span>
+              <span className="store-btn store-btn-disabled" aria-label="Google Play coming soon">
                 <IconPlayStore />
                 <div className="store-btn-text">
-                  <small>Get it on</small>
+                  <small>Coming soon to</small>
                   <span>Google Play</span>
                 </div>
-              </a>
+              </span>
             </div>
           </div>
         </div>
@@ -300,13 +301,10 @@ export default function Home() {
           {Object.values(products).map((product) => (
             <div className="featured-product reveal" key={product.id}>
               <div className="featured-product-image">
-                {/* PLACEHOLDER: Replace with product photo using <img> tag */}
-                <div className="product-image-placeholder">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                    <path d="M12 22c-4.97 0-9-2.69-9-6 0-4 4.5-8.5 6-11 .5 3 2.5 5 4 5s3-1.5 3-3c0 0 2 3 2 7 0 3.31-2.69 6-6 6z"/>
-                  </svg>
-                  <span>Product Image</span>
-                </div>
+                <img
+                  src="/images/cx-signature-lighter.jpg"
+                  alt="CX Signature Lighter — premium torch lighter with Christian Xavier emblem"
+                />
               </div>
               <div className="featured-product-details">
                 <p className="section-label">Featured</p>
@@ -431,8 +429,7 @@ export default function Home() {
             <div className="footer-col">
               <h4>Download HoP</h4>
               <ul>
-                <li><a href="#">App Store</a></li>
-                <li><a href="#">Google Play</a></li>
+                <li><span style={{ fontSize: '0.85rem', fontWeight: 300, color: 'var(--color-text-muted)' }}>Coming Soon</span></li>
               </ul>
             </div>
           </div>
