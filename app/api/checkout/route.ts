@@ -4,6 +4,10 @@ import { products } from '@/lib/products';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
+// Flat shipping in cents. Set to 0 to bake shipping into the product price
+// and always ship free (promo codes then only discount the product).
+const SHIPPING_AMOUNT = 500; // $5.00
+
 export async function POST(request: NextRequest) {
   try {
     const { productId } = await request.json();
@@ -24,6 +28,14 @@ export async function POST(request: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
+
+      // Let Stripe Tax calculate sales tax from the shipping address.
+      // Requires Stripe Tax to be enabled in the Dashboard (see setup notes).
+      automatic_tax: { enabled: true },
+
+      // Show the "Add promotion code" field at checkout.
+      allow_promotion_codes: true,
+
       line_items: [
         {
           price_data: {
@@ -31,35 +43,44 @@ export async function POST(request: NextRequest) {
             product_data: {
               name: product.name,
               description: product.description,
+              // General - Tangible Goods. Adjust in the Dashboard if a more
+              // specific tax category fits.
+              tax_code: 'txcd_99999999',
               // Uncomment and add image URLs when you have product photos:
               // images: [product.image],
             },
             unit_amount: product.price,
+            // Tax is added on top of the listed price.
+            tax_behavior: 'exclusive',
           },
           quantity: 1,
         },
       ],
-      // Collect shipping address from the customer
+
+      // Collect shipping address (also drives tax calculation)
       shipping_address_collection: {
         allowed_countries: ['US'], // Add more countries if needed
       },
-      // Optional: Add shipping options
+
+      // Flat shipping rate, now that inventory ships domestically
       shipping_options: [
         {
           shipping_rate_data: {
             type: 'fixed_amount',
             fixed_amount: {
-              amount: 0,
+              amount: SHIPPING_AMOUNT,
               currency: 'usd',
             },
             display_name: 'Standard Shipping',
+            tax_behavior: 'exclusive',
             delivery_estimate: {
-              minimum: { unit: 'business_day', value: 5 },
-              maximum: { unit: 'business_day', value: 10 },
+              minimum: { unit: 'business_day', value: 2 },
+              maximum: { unit: 'business_day', value: 5 },
             },
           },
         },
       ],
+
       // Where to send the customer after checkout
       success_url: `${origin}/order-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/#shop`,
