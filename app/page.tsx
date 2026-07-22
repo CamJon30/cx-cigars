@@ -368,7 +368,7 @@ export default function Home() {
               </p>
               <p className="section-label" style={{ marginBottom: '1rem' }}>Follow Us</p>
               <div className="social-links">
-                
+                <a
                   href="https://www.instagram.com/christianxaviercigars/"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -377,7 +377,7 @@ export default function Home() {
                 >
                   <IconInstagram />
                 </a>
-                
+                <a
                   href="https://www.instagram.com/house.of.pairings/"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -386,7 +386,7 @@ export default function Home() {
                 >
                   <IconInstagram />
                 </a>
-                
+                <a
                   href="https://www.skool.com/technical-tobacconist-5502"
                   target="_blank"
                   rel="noopener noreferrer"
