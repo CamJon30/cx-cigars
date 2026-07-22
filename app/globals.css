@@ -567,6 +567,21 @@ body {
   padding: 2rem;
 }
 
+.preorder-badge {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-bg);
+  background: var(--color-gold);
+  padding: 0.5rem 1rem;
+  z-index: 1;
+}
+
 .product-image-placeholder {
   display: flex;
   flex-direction: column;
