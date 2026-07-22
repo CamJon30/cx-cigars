@@ -125,7 +125,7 @@ export default function Home() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    
+    <>
       {/* ─── NAVIGATION ─── */}
       <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="nav-inner">
