@@ -133,7 +133,7 @@ function OrderSuccessContent() {
             }}>
               We couldn&apos;t confirm your order. Please contact us if you were charged.
             </p>
-            
+            <a
               href="/#contact"
               style={{
                 display: 'inline-block',
