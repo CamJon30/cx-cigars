@@ -93,7 +93,7 @@ function OrderSuccessContent() {
                 {orderInfo.preorderNote || 'Shipping soon!'}
               </p>
             )}
-            
+            <a
               href="/"
               style={{
                 display: 'inline-block',
