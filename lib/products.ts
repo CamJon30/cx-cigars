@@ -19,7 +19,7 @@ export const products: Record<string, Product> = {
     displayPrice: '$29.99',
     image: 'https://christianxaviercigars.com/images/cx-signature-lighter.jpg',
     isPreorder: true,
-    preorderNote: 'Shipping soon!',
+    preorderNote: 'Product is ready for Pre-order!!',
   },
   'cx-matte-green-lighter': {
     id: 'cx-matte-green-lighter',
@@ -29,7 +29,7 @@ export const products: Record<string, Product> = {
     displayPrice: '$29.99',
     image: 'https://christianxaviercigars.com/images/cx-signature-lighter.jpg',
     isPreorder: true,
-    preorderNote: 'Shipping soon!',
+    preorderNote: 'Product is ready for Pre-order!!',
   },
  /* 'cx-gold-edition-lighter': {
     id: 'cx-gold-edition-lighter',
