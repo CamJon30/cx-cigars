@@ -195,47 +195,20 @@ export default function Home() {
               </p>
             </div>
             <div className="about-image-wrapper">
-              {/* PLACEHOLDER: Replace with CX brand image */}
-              <div style={{
-                width: '100%',
-                height: '100%',
-                background: 'linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg-card))',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'column',
-                gap: '1rem',
-              }}>
-                <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', color: 'var(--color-text-muted)' }}>
-                  Brand Image
-                </span>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)', opacity: 0.6 }}>
-                  Replace with CX photo
-                </span>
-              </div>
+              <img
+                src="/images/cx-logo.png"
+                alt="Christian Xavier Cigars logo"
+                style={{ objectFit: 'contain', background: 'var(--color-bg)' }}
+              />
             </div>
           </div>
 
           <div className="founders-grid reversed reveal">
             <div className="about-image-wrapper">
-              {/* PLACEHOLDER: Replace with founders photo */}
-              <div style={{
-                width: '100%',
-                height: '100%',
-                background: 'linear-gradient(135deg, var(--color-bg-card), var(--color-bg-elevated))',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'column',
-                gap: '1rem',
-              }}>
-                <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', color: 'var(--color-text-muted)' }}>
-                  Founders Photo
-                </span>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)', opacity: 0.6 }}>
-                  Christian &amp; Cameron
-                </span>
-              </div>
+              <img
+                src="/images/founders.jpg"
+                alt="Christian and Cameron, founders of Christian Xavier Cigars"
+              />
             </div>
             <div>
               <p className="section-label">The Founders</p>
@@ -290,22 +263,23 @@ export default function Home() {
           </div>
 
           <div className="hop-download reveal">
-            <p>Download House of Pairings and transform how you experience premium cigars and fine spirits.</p>
+            <p className="hop-coming-soon-label">Coming Soon</p>
+            <p>House of Pairings is being built for iOS and Android. Stay tuned for launch updates.</p>
             <div className="store-buttons">
-              <a href="#" className="store-btn" aria-label="Download on App Store">
+              <span className="store-btn store-btn-disabled" aria-label="App Store coming soon">
                 <IconApple />
                 <div className="store-btn-text">
-                  <small>Download on the</small>
+                  <small>Coming soon to</small>
                   <span>App Store</span>
                 </div>
-              </a>
-              <a href="#" className="store-btn" aria-label="Get it on Google Play">
+              </span>
+              <span className="store-btn store-btn-disabled" aria-label="Google Play coming soon">
                 <IconPlayStore />
                 <div className="store-btn-text">
-                  <small>Get it on</small>
+                  <small>Coming soon to</small>
                   <span>Google Play</span>
                 </div>
-              </a>
+              </span>
             </div>
           </div>
         </div>
@@ -324,34 +298,35 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="products-grid reveal">
-            {Object.values(products).map((product) => (
-              <div className="product-card" key={product.id}>
-                <div className="product-image">
-                  <div className="product-image-placeholder">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                      <path d="M12 22c-4.97 0-9-2.69-9-6 0-4 4.5-8.5 6-11 .5 3 2.5 5 4 5s3-1.5 3-3c0 0 2 3 2 7 0 3.31-2.69 6-6 6z"/>
-                    </svg>
-                    <span>Product Image</span>
-                  </div>
-                </div>
-                <div className="product-info">
-                  <h3 className="product-name">{product.name}</h3>
-                  <p className="product-desc">{product.description}</p>
-                  <div className="product-bottom">
-                    <span className="product-price">{product.displayPrice}</span>
-                    <button
-                      className="btn-buy"
-                      onClick={() => handleBuy(product.id)}
-                      disabled={loadingProduct === product.id}
-                    >
-                      {loadingProduct === product.id ? 'Loading...' : 'Buy Now'}
-                    </button>
-                  </div>
+          {Object.values(products).map((product) => (
+            <div className="featured-product reveal" key={product.id}>
+              <div className="featured-product-image">
+                <img
+                  src="/images/cx-signature-lighter.jpg"
+                  alt="CX Signature Lighter — premium torch lighter with Christian Xavier emblem"
+                />
+                {product.isPreorder && (
+                  <span className="preorder-badge">{product.preorderNote}</span>
+                )}
+              </div>
+              <div className="featured-product-details">
+                <p className="section-label">Featured</p>
+                <h3 className="featured-product-name">{product.name}</h3>
+                <div className="divider" />
+                <p className="featured-product-desc">{product.description}</p>
+                <div className="featured-product-bottom">
+                  <span className="featured-product-price">{product.displayPrice}</span>
+                  <button
+                    className="btn-buy"
+                    onClick={() => handleBuy(product.id)}
+                    disabled={loadingProduct === product.id}
+                  >
+                    {loadingProduct === product.id ? 'Loading...' : 'Buy Now'}
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -457,8 +432,7 @@ export default function Home() {
             <div className="footer-col">
               <h4>Download HoP</h4>
               <ul>
-                <li><a href="#">App Store</a></li>
-                <li><a href="#">Google Play</a></li>
+                <li><span style={{ fontSize: '0.85rem', fontWeight: 300, color: 'var(--color-text-muted)' }}>Coming Soon</span></li>
               </ul>
             </div>
           </div>

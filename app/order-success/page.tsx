@@ -8,11 +8,24 @@ function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get('session_id');
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [orderInfo, setOrderInfo] = useState<{ isPreorder: boolean; preorderNote: string }>({
+    isPreorder: false,
+    preorderNote: '',
+  });
 
   useEffect(() => {
     if (sessionId) {
-      // You could verify the session here with another API route if needed
-      setStatus('success');
+      fetch(`/api/order-details?session_id=${sessionId}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.error) {
+            setStatus('error');
+          } else {
+            setOrderInfo({ isPreorder: data.isPreorder, preorderNote: data.preorderNote });
+            setStatus('success');
+          }
+        })
+        .catch(() => setStatus('error'));
     } else {
       setStatus('error');
     }
@@ -62,12 +75,24 @@ function OrderSuccessContent() {
               fontWeight: 300,
               color: 'var(--color-cream-muted)',
               lineHeight: 1.7,
-              marginBottom: '2rem',
+              marginBottom: orderInfo.isPreorder ? '1rem' : '2rem',
             }}>
               Thank you for your purchase from Christian Xavier.
               You&apos;ll receive a confirmation email shortly with your order details.
-              We&apos;ll have your lighter shipped and on its way soon.
             </p>
+            {orderInfo.isPreorder && (
+              <p style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: '0.75rem',
+                fontWeight: 500,
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                color: 'var(--color-gold)',
+                marginBottom: '2rem',
+              }}>
+                {orderInfo.preorderNote || 'Shipping soon!'}
+              </p>
+            )}
             <a
               href="/"
               style={{
