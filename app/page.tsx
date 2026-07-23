@@ -69,11 +69,83 @@ function IconSkool() {
   );
 }
 
+/* ─── WAITLIST FORM ─── */
+
+function WaitlistForm({ productId }: { productId: string }) {
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setState('loading');
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId, email }),
+      });
+      if (response.ok) {
+        setState('success');
+      } else {
+        setState('error');
+      }
+    } catch (error) {
+      console.error('Waitlist error:', error);
+      setState('error');
+    }
+  };
+
+  if (state === 'success') {
+    return (
+      <p style={{ color: 'var(--color-gold)', fontSize: '0.9rem' }}>
+        You&apos;re on the list! We&apos;ll email you when it&apos;s back.
+      </p>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+      <input
+        type="email"
+        required
+        placeholder="Your email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        style={{
+          flex: '1 1 200px',
+          fontFamily: 'var(--font-body)',
+          fontSize: '0.9rem',
+          fontWeight: 300,
+          color: 'var(--color-cream)',
+          background: 'var(--color-bg)',
+          border: '1px solid var(--color-border)',
+          padding: '0.75rem 1rem',
+          outline: 'none',
+        }}
+      />
+      <button
+        type="submit"
+        disabled={state === 'loading'}
+        className="btn-buy"
+      >
+        {state === 'loading' ? 'Joining...' : 'Notify Me'}
+      </button>
+      {state === 'error' && (
+        <p style={{ color: 'var(--color-cream-muted)', fontSize: '0.8rem', width: '100%' }}>
+          Something went wrong. Please try again.
+        </p>
+      )}
+    </form>
+  );
+}
+
 /* ─── MAIN PAGE ─── */
 
 export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [stockStatus, setStockStatus] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -96,6 +168,20 @@ export default function Home() {
 
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
     return () => observer.disconnect();
+  }, []);
+
+  // Fetch live stock status for all products
+  useEffect(() => {
+    fetch('/api/inventory')
+      .then((res) => res.json())
+      .then((data) => {
+        const statusMap: Record<string, string> = {};
+        Object.entries(data).forEach(([productId, info]) => {
+          statusMap[productId] = (info as { status: string }).status;
+        });
+        setStockStatus(statusMap);
+      })
+      .catch((error) => console.error('Failed to fetch inventory:', error));
   }, []);
 
   const [loadingProduct, setLoadingProduct] = useState<string | null>(null);
@@ -298,35 +384,50 @@ export default function Home() {
             </p>
           </div>
 
-          {Object.values(products).map((product) => (
-            <div className="featured-product reveal" key={product.id}>
-              <div className="featured-product-image">
-                <img
-                  src="/images/cx-signature-lighter.jpg"
-                  alt="CX Signature Lighter — premium torch lighter with Christian Xavier emblem"
-                />
-                {product.isPreorder && (
-                  <span className="preorder-badge">{product.preorderNote}</span>
-                )}
-              </div>
-              <div className="featured-product-details">
-                <p className="section-label">Featured</p>
-                <h3 className="featured-product-name">{product.name}</h3>
-                <div className="divider" />
-                <p className="featured-product-desc">{product.description}</p>
-                <div className="featured-product-bottom">
-                  <span className="featured-product-price">{product.displayPrice}</span>
-                  <button
-                    className="btn-buy"
-                    onClick={() => handleBuy(product.id)}
-                    disabled={loadingProduct === product.id}
-                  >
-                    {loadingProduct === product.id ? 'Loading...' : 'Buy Now'}
-                  </button>
+          {Object.values(products).map((product) => {
+            const status = stockStatus[product.id] || 'in-stock';
+            const isSoldOut = status === 'sold-out';
+            const isLowStock = status === 'low-stock';
+
+            return (
+              <div className="featured-product reveal" key={product.id}>
+                <div className="featured-product-image">
+                  <img
+                    src="/images/cx-signature-lighter.jpg"
+                    alt="CX Signature Lighter — premium torch lighter with Christian Xavier emblem"
+                  />
+                  {isSoldOut ? (
+                    <span className="preorder-badge">Sold Out</span>
+                  ) : isLowStock ? (
+                    <span className="preorder-badge">Almost Gone</span>
+                  ) : product.isPreorder ? (
+                    <span className="preorder-badge">{product.preorderNote}</span>
+                  ) : null}
+                </div>
+                <div className="featured-product-details">
+                  <p className="section-label">Featured</p>
+                  <h3 className="featured-product-name">{product.name}</h3>
+                  <div className="divider" />
+                  <p className="featured-product-desc">{product.description}</p>
+
+                  {isSoldOut ? (
+                    <WaitlistForm productId={product.id} />
+                  ) : (
+                    <div className="featured-product-bottom">
+                      <span className="featured-product-price">{product.displayPrice}</span>
+                      <button
+                        className="btn-buy"
+                        onClick={() => handleBuy(product.id)}
+                        disabled={loadingProduct === product.id}
+                      >
+                        {loadingProduct === product.id ? 'Loading...' : 'Buy Now'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -369,7 +470,7 @@ export default function Home() {
               <p className="section-label" style={{ marginBottom: '1rem' }}>Follow Us</p>
               <div className="social-links">
                 <a
-                  href="https://www.instagram.com/christianxaviercigars/"
+                  href="https://www.instagram.com/christianxaviercigars/?hl=en"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-link"
@@ -378,7 +479,7 @@ export default function Home() {
                   <IconInstagram />
                 </a>
                 <a
-                  href="https://www.instagram.com/house.of.pairings/"
+                  href="https://www.instagram.com/house.of.pairings/?hl=en"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="social-link"
