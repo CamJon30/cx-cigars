@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { decrementStock } from '@/lib/inventory';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -48,6 +49,11 @@ export async function POST(request: NextRequest) {
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
         console.log(JSON.stringify(orderDetails, null, 2));
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+        // Reduce stock count for the purchased product
+        if (orderDetails.productId) {
+          await decrementStock(orderDetails.productId);
+        }
 
         // ──────────────────────────────────────────────
         // TODO: Send yourself an email notification!
