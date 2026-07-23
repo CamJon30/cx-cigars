@@ -4,7 +4,7 @@ import { products } from '@/lib/products';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 // Flat shipping in cents. Set to 0 to bake shipping into the product price
 // and always ship free (promo codes then only discount the product).
-const SHIPPING_AMOUNT = 600; // $6.00
+const SHIPPING_AMOUNT = 0; // Shipping cost baked into product price
 export async function POST(request: NextRequest) {
   try {
     const { productId } = await request.json();
@@ -33,7 +33,9 @@ export async function POST(request: NextRequest) {
             currency: 'usd',
             product_data: {
               name: product.name,
-              description: product.description,
+              description: product.isPreorder
+                ? `${product.description} — ${product.preorderNote}`
+                : product.description,
               // General - Tangible Goods. Adjust in the Dashboard if a more
               // specific tax category fits.
               tax_code: 'txcd_99999999',
@@ -50,7 +52,7 @@ export async function POST(request: NextRequest) {
       shipping_address_collection: {
         allowed_countries: ['US'], // Add more countries if needed
       },
-      // Flat shipping rate — single 5-business-day USPS Ground Advantage option
+      // Free shipping — cost is baked into the product price
       shipping_options: [
         {
           shipping_rate_data: {
@@ -59,7 +61,7 @@ export async function POST(request: NextRequest) {
               amount: SHIPPING_AMOUNT,
               currency: 'usd',
             },
-            display_name: 'Standard Shipping',
+            display_name: 'Free Standard Shipping',
             tax_behavior: 'exclusive',
             delivery_estimate: {
               minimum: { unit: 'business_day', value: 5 },
