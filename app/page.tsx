@@ -408,7 +408,7 @@ export default function Home() {
                     <span className="preorder-badge">Sold Out</span>
                   ) : isLowStock ? (
                     <span className="preorder-badge">Almost Gone</span>
-                  ) : product.isPreorder ? (
+                  ) : status === 'preorder' ? (
                     <span className="preorder-badge">{product.preorderNote}</span>
                   ) : null}
                 </div>
@@ -440,7 +440,11 @@ export default function Home() {
       </section>
 
       {cashProduct && (
-        <CashAppCheckout productId={cashProduct} onClose={() => setCashProduct(null)} />
+       <CashAppCheckout
+          productId={cashProduct}
+          preorder={stockStatus[cashProduct] === 'preorder'}
+          onClose={() => setCashProduct(null)}
+        />
       )}
 
       {/* ─── CONTACT ─── */}
