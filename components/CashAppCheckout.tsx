@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { products } from '@/lib/products';
-import { CASHAPP_TAG, formatCents } from '@/lib/checkout-config';
+import { CASHAPP_TAG, MAX_QUANTITY, formatCents } from '@/lib/checkout-config';
 
 type Props = { productId: string; preorder?: boolean; onClose: () => void };
+
+type Applied = { code: string; discountCents: number; totalCents: number };
 
 const field: React.CSSProperties = {
   width: '100%',
@@ -40,19 +42,77 @@ const outlineBtn: React.CSSProperties = {
   border: '1px solid var(--color-gold)',
 };
 
+const label: React.CSSProperties = {
+  display: 'block',
+  fontSize: '0.7rem',
+  textTransform: 'uppercase',
+  letterSpacing: '0.15em',
+  color: 'var(--color-cream-muted)',
+  marginBottom: '0.35rem',
+};
+
 export default function CashAppCheckout({ productId, preorder = false, onClose }: Props) {
   const product = products[productId];
   const [step, setStep] = useState<'form' | 'pay'>('form');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<{ ref: string; amountCents: number; payUrl: string } | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [promo, setPromo] = useState('');
+  const [applied, setApplied] = useState<Applied | null>(null);
+  const [promoMsg, setPromoMsg] = useState('');
+  const [checkingPromo, setCheckingPromo] = useState(false);
+  const [result, setResult] = useState<{
+    ref: string;
+    amountCents: number;
+    discountCents: number;
+    couponCode: string | null;
+    payUrl: string;
+  } | null>(null);
   const [f, setF] = useState({
     name: '', email: '', phone: '', line1: '', line2: '', city: '', state: '', zip: '', website: '',
   });
 
   if (!product) return null;
+
+  const subtotalCents = product.price * quantity;
+  const totalCents = applied ? applied.totalCents : subtotalCents;
+
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
+
+  function changeQuantity(n: number) {
+    setQuantity(n);
+    if (applied) {
+      // The discount depends on the order total, so ask them to re-apply.
+      setApplied(null);
+      setPromoMsg('Quantity changed. Please apply your code again.');
+    }
+  }
+
+  async function applyPromo() {
+    if (!promo.trim()) return;
+    setCheckingPromo(true);
+    setPromoMsg('');
+    setApplied(null);
+    try {
+      const res = await fetch('/api/coupon-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: promo, productId, quantity, email: f.email }),
+      });
+      const data = await res.json();
+      if (data.valid) {
+        setApplied({ code: data.code, discountCents: data.discountCents, totalCents: data.totalCents });
+        setPromoMsg('');
+      } else {
+        setPromoMsg(data.error || "That promo code isn't valid.");
+      }
+    } catch {
+      setPromoMsg('Could not check that code. Please try again.');
+    } finally {
+      setCheckingPromo(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,7 +124,8 @@ export default function CashAppCheckout({ productId, preorder = false, onClose }
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productId,
-          quantity: 1,
+          quantity,
+          coupon: promo,
           name: f.name,
           email: f.email,
           phone: f.phone,
@@ -105,11 +166,65 @@ export default function CashAppCheckout({ productId, preorder = false, onClose }
             <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '1.8rem', marginBottom: '0.25rem' }}>
               {product.name}
             </h2>
-            <p style={{ color: 'var(--color-gold)', marginBottom: '0.25rem' }}>{product.displayPrice} + free shipping</p>
+            <p style={{ color: 'var(--color-gold)', marginBottom: '0.25rem' }}>{product.displayPrice} each, free shipping</p>
             {preorder && (
               <p style={{ color: 'var(--color-cream-muted)', fontSize: '0.85rem', marginBottom: '1rem' }}>
                 {product.preorderNote}
               </p>
+            )}
+
+            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-end', marginTop: '0.75rem' }}>
+              <div style={{ width: 110 }}>
+                <label style={label} htmlFor="cx-qty">Quantity</label>
+                <select
+                  id="cx-qty"
+                  style={field}
+                  value={quantity}
+                  onChange={(e) => changeQuantity(Number(e.target.value))}
+                >
+                  {Array.from({ length: MAX_QUANTITY }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n} style={{ color: '#000' }}>{n}</option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ flex: 1, textAlign: 'right', paddingBottom: '0.9rem' }}>
+                {applied && (
+                  <div style={{ color: 'var(--color-cream-muted)', fontSize: '0.8rem' }}>
+                    <span style={{ textDecoration: 'line-through' }}>{formatCents(subtotalCents)}</span>
+                  </div>
+                )}
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', color: 'var(--color-gold)' }}>
+                  {formatCents(totalCents)}
+                </div>
+              </div>
+            </div>
+
+            <label style={label} htmlFor="cx-promo">Promo code (optional)</label>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <input
+                id="cx-promo"
+                style={{ ...field, flex: 1, textTransform: 'uppercase' }}
+                placeholder="Enter code"
+                autoComplete="off"
+                value={promo}
+                onChange={(e) => { setPromo(e.target.value); setApplied(null); setPromoMsg(''); }}
+              />
+              <button
+                type="button"
+                onClick={applyPromo}
+                disabled={checkingPromo || !promo.trim()}
+                style={{ ...outlineBtn, padding: '0 1.1rem', marginBottom: '0.75rem', opacity: checkingPromo || !promo.trim() ? 0.5 : 1 }}
+              >
+                {checkingPromo ? '...' : 'Apply'}
+              </button>
+            </div>
+            {applied && (
+              <p style={{ color: 'var(--color-gold)', fontSize: '0.85rem', margin: '-0.25rem 0 0.75rem' }}>
+                {applied.code} applied: you save {formatCents(applied.discountCents)}
+              </p>
+            )}
+            {promoMsg && (
+              <p style={{ color: '#e0867a', fontSize: '0.85rem', margin: '-0.25rem 0 0.75rem' }}>{promoMsg}</p>
             )}
 
             <input style={field} required placeholder="Full name" autoComplete="name" value={f.name} onChange={set('name')} />
@@ -149,10 +264,15 @@ export default function CashAppCheckout({ productId, preorder = false, onClose }
             <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '1.8rem', marginBottom: '0.75rem' }}>
               One last step
             </h2>
-            <p style={{ color: 'var(--color-cream-muted)', lineHeight: 1.6 }}>Pay exactly</p>
+            <p style={{ color: 'var(--color-cream-muted)', lineHeight: 1.6 }}>Pay</p>
             <p style={{ fontFamily: 'var(--font-display)', fontSize: '2.8rem', color: 'var(--color-gold)', margin: '0.25rem 0' }}>
               {formatCents(result.amountCents)}
             </p>
+            {result.couponCode && (
+              <p style={{ color: 'var(--color-gold)', fontSize: '0.85rem', margin: '0 0 0.75rem' }}>
+                {result.couponCode} applied: you saved {formatCents(result.discountCents)}
+              </p>
+            )}
             <p style={{ color: 'var(--color-cream-muted)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
               to <strong>${CASHAPP_TAG}</strong> on Cash App. We match your payment by the name on your
               Cash App account, so if it differs from your order name, reply to your confirmation email
