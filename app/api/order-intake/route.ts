@@ -4,7 +4,8 @@ import { products } from '@/lib/products';
 import { supabaseAdmin } from '@/lib/supabase';
 import { sendEmail } from '@/lib/email';
 import { getStock } from '@/lib/inventory';
-import { CHECKOUT_MODE, CASHAPP_TAG, cashAppLink, formatCents } from '@/lib/checkout-config';
+import { applyCoupon } from '@/lib/coupons';
+import { CHECKOUT_MODE, CASHAPP_TAG, MAX_QUANTITY, cashAppLink, formatCents } from '@/lib/checkout-config';
 
 const STALE_HOURS = 48; // pending orders older than this are auto-cancelled
 const MAX_PENDING_PER_EMAIL_PER_HOUR = 3;
@@ -46,15 +47,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Product not found' }, { status: 400 });
   }
 
+  const quantity = Math.max(1, Math.min(MAX_QUANTITY, Math.floor(Number(body.quantity) || 1)));
+
+  // Stock: sold out blocks the order; in-stock items cannot exceed what is on hand.
+  // Pre-order items (stock at 0) are allowed any quantity.
   const stock = await getStock(product.id);
   if (stock?.status === 'sold-out') {
     return NextResponse.json({ error: 'Sorry, this item is sold out.' }, { status: 409 });
   }
+  if (stock && stock.status !== 'preorder' && quantity > stock.stock) {
+    return NextResponse.json(
+      { error: `Only ${stock.stock} left in stock. Please lower the quantity.` },
+      { status: 409 }
+    );
+  }
 
-  const quantity = Math.max(1, Math.min(10, Math.floor(Number(body.quantity) || 1)));
   const name = clean(body.name);
   const email = clean(body.email, 160).toLowerCase();
   const phone = clean(body.phone, 30);
+  const promo = clean(body.coupon, 40);
   const a = body.address || {};
   const address = {
     line1: clean(a.line1),
@@ -72,7 +83,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Please check your details and try again.' }, { status: 400 });
   }
 
-  // Housekeeping: free up amounts held by abandoned orders.
+  // Housekeeping: cancel abandoned orders so they stop holding promo uses.
   const staleCutoff = new Date(Date.now() - STALE_HOURS * 3600 * 1000).toISOString();
   await supabaseAdmin
     .from('orders')
@@ -96,7 +107,19 @@ export async function POST(req: NextRequest) {
   }
 
   // Price always comes from the server, never from the browser.
-  const amountCents = product.price * quantity;
+  const subtotalCents = product.price * quantity;
+  let discountCents = 0;
+  let couponCode: string | null = null;
+
+  if (promo) {
+    const result = await applyCoupon(promo, subtotalCents, email);
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: 400 });
+    }
+    discountCents = result.discountCents;
+    couponCode = result.code;
+  }
+  const amountCents = subtotalCents - discountCents;
 
   let ref = '';
   let saved = false;
@@ -108,6 +131,8 @@ export async function POST(req: NextRequest) {
       product_name: product.name,
       quantity,
       amount_cents: amountCents,
+      coupon_code: couponCode,
+      discount_cents: discountCents,
       name,
       email,
       phone: phone || null,
@@ -125,6 +150,7 @@ export async function POST(req: NextRequest) {
   }
 
   const amount = formatCents(amountCents);
+  const promoLine = couponCode ? `Promo ${couponCode}: -${formatCents(discountCents)}` : '';
   const addr = `${address.line1}${address.line2 ? ', ' + address.line2 : ''}, ${address.city}, ${address.state} ${address.zip}`;
   const notify = (process.env.ORDER_NOTIFY_EMAILS || '')
     .split(',').map((s) => s.trim()).filter(Boolean);
@@ -136,6 +162,7 @@ export async function POST(req: NextRequest) {
       text: [
         `Order: ${ref}`,
         `Item: ${product.name} x${quantity}`,
+        ...(couponCode ? [promoLine] : []),
         `Expect a Cash App payment of ${amount} from: ${name}`,
         `Email: ${email}`,
         `Phone: ${phone || 'n/a'}`,
@@ -153,6 +180,7 @@ export async function POST(req: NextRequest) {
       `Thank you for your order, ${name.split(' ')[0]}.`,
       ``,
       `Item: ${product.name} x${quantity}`,
+      ...(couponCode ? [promoLine] : []),
       `Please pay ${amount} to $${CASHAPP_TAG} on Cash App.`,
       `Pay link: ${cashAppLink(amountCents)}`,
       ``,
@@ -164,5 +192,11 @@ export async function POST(req: NextRequest) {
     ].join('\n'),
   });
 
-  return NextResponse.json({ ref, amountCents, payUrl: cashAppLink(amountCents) });
+  return NextResponse.json({
+    ref,
+    amountCents,
+    discountCents,
+    couponCode,
+    payUrl: cashAppLink(amountCents),
+  });
 }
