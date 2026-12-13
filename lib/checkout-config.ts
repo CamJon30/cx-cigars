@@ -3,6 +3,9 @@
 export const CHECKOUT_MODE: 'stripe' | 'cashapp' =
   process.env.NEXT_PUBLIC_CHECKOUT_MODE === 'stripe' ? 'stripe' : 'cashapp';
 
+// Most lighters one customer can order at once
+export const MAX_QUANTITY = 5;
+
 // Cash App tag without the leading $
 export const CASHAPP_TAG = (process.env.NEXT_PUBLIC_CASHAPP_TAG || '').replace(/^\$/, '');
 
