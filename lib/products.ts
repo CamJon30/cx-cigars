@@ -5,6 +5,7 @@ export interface Product {
   price: number;
   displayPrice: string;
   image?: string;
+  // true = when stock hits 0, show "pre-order" instead of "sold out" (automatic, based on the inventory table)
   isPreorder?: boolean;
   preorderNote?: string;
 }
@@ -15,8 +16,8 @@ export const products: Record<string, Product> = {
     name: 'Christian Xavier Signature Lighter',
     description:
       'Premium torch lighter with the Christian Xavier emblem. Built for reliability and style.',
-    price: 2999,
-    displayPrice: '$29.99',
+    price: 3599,
+    displayPrice: '$35.99',
     image: 'https://christianxaviercigars.com/images/cx-signature-lighter.jpg',
     isPreorder: true,
     preorderNote: 'Product is ready for Pre-order!!',
@@ -25,8 +26,8 @@ export const products: Record<string, Product> = {
     id: 'cx-matte-green-lighter',
     name: 'Christian Xavier Matte Green Lighter',
     description: 'Sleek matte finish with precision flame control. A statement piece for your collection.',
-    price: 2999, // $29.99
-    displayPrice: '$29.99',
+    price: 3599, // $35.99
+    displayPrice: '$35.99',
     image: 'https://christianxaviercigars.com/images/cx-signature-lighter.jpg',
     isPreorder: true,
     preorderNote: 'Product is ready for Pre-order!!',

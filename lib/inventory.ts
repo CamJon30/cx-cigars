@@ -1,6 +1,7 @@
 import { supabaseAdmin } from './supabase';
+import { products } from './products';
 
-export type StockStatus = 'in-stock' | 'low-stock' | 'sold-out';
+export type StockStatus = 'in-stock' | 'low-stock' | 'sold-out' | 'preorder';
 
 export async function getStock(
   productId: string
@@ -13,9 +14,13 @@ export async function getStock(
 
   if (error || !data) return null;
 
+  // At zero stock, products with isPreorder: true switch to pre-order automatically.
+  const allowsPreorder = products[productId]?.isPreorder === true;
   const status: StockStatus =
     data.stock <= 0
-      ? 'sold-out'
+      ? allowsPreorder
+        ? 'preorder'
+        : 'sold-out'
       : data.stock <= data.low_stock_threshold
       ? 'low-stock'
       : 'in-stock';
