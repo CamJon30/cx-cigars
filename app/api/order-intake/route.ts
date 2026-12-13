@@ -96,15 +96,12 @@ export async function POST(req: NextRequest) {
   }
 
   // Price always comes from the server, never from the browser.
-  const baseCents = product.price * quantity;
+  const amountCents = product.price * quantity;
 
-  // Add a unique 1 to 99 cent offset so the payment amount identifies the order.
-  // The partial unique index in Postgres guarantees no two pending orders collide,
-  // so if we lose a race we just try the next offset.
-  for (let offset = 1; offset <= 99; offset++) {
-    const amountCents = baseCents + offset;
-    const ref = newRef();
-
+  let ref = '';
+  let saved = false;
+  for (let attempt = 0; attempt < 5 && !saved; attempt++) {
+    ref = newRef();
     const { error } = await supabaseAdmin.from('orders').insert({
       ref,
       product_id: product.id,
@@ -116,59 +113,56 @@ export async function POST(req: NextRequest) {
       phone: phone || null,
       address,
     });
-
-    if (error) {
-      if (error.code === '23505') continue; // amount (or very rarely ref) already taken
+    if (!error) {
+      saved = true;
+    } else if (error.code !== '23505') {
       console.error('Order insert failed:', error.message);
-      return NextResponse.json({ error: 'Could not save your order. Please try again.' }, { status: 500 });
+      break;
     }
-
-    const amount = formatCents(amountCents);
-    const addr = `${address.line1}${address.line2 ? ', ' + address.line2 : ''}, ${address.city}, ${address.state} ${address.zip}`;
-    const notify = (process.env.ORDER_NOTIFY_EMAILS || '')
-      .split(',').map((s) => s.trim()).filter(Boolean);
-
-    if (notify.length) {
-      await sendEmail({
-        to: notify,
-        subject: `New order ${ref}: ${product.name} x${quantity} (${amount})`,
-        text: [
-          `Order: ${ref}`,
-          `Item: ${product.name} x${quantity}`,
-          `Expect Cash App payment of EXACTLY: ${amount}`,
-          `Name: ${name}`,
-          `Email: ${email}`,
-          `Phone: ${phone || 'n/a'}`,
-          `Ship to: ${addr}`,
-          ``,
-          `Status: AWAITING PAYMENT. Do not ship until it shows in Cash App.`,
-        ].join('\n'),
-      });
-    }
-
-    await sendEmail({
-      to: email,
-      subject: `Your Christian Xavier order ${ref}`,
-      text: [
-        `Thank you for your order, ${name.split(' ')[0]}.`,
-        ``,
-        `Item: ${product.name} x${quantity}`,
-        `Please pay EXACTLY ${amount} to $${CASHAPP_TAG} on Cash App.`,
-        `Pay link: ${cashAppLink(amountCents)}`,
-        ``,
-        `The exact amount is how we match your payment to your order, so please do not round it.`,
-        `Order reference: ${ref}`,
-        ``,
-        `We ship as soon as your payment is confirmed. Unpaid orders are released after ${STALE_HOURS} hours.`,
-        product.isPreorder ? `\n${product.preorderNote || 'This is a pre-order.'}` : '',
-      ].join('\n'),
-    });
-
-    return NextResponse.json({ ref, amountCents, payUrl: cashAppLink(amountCents) });
+  }
+  if (!saved) {
+    return NextResponse.json({ error: 'Could not save your order. Please try again.' }, { status: 500 });
   }
 
-  return NextResponse.json(
-    { error: 'We are processing a lot of orders right now. Please try again in a few minutes.' },
-    { status: 503 }
-  );
+  const amount = formatCents(amountCents);
+  const addr = `${address.line1}${address.line2 ? ', ' + address.line2 : ''}, ${address.city}, ${address.state} ${address.zip}`;
+  const notify = (process.env.ORDER_NOTIFY_EMAILS || '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+
+  if (notify.length) {
+    await sendEmail({
+      to: notify,
+      subject: `New order ${ref}: ${product.name} x${quantity} (${amount})`,
+      text: [
+        `Order: ${ref}`,
+        `Item: ${product.name} x${quantity}`,
+        `Expect a Cash App payment of ${amount} from: ${name}`,
+        `Email: ${email}`,
+        `Phone: ${phone || 'n/a'}`,
+        `Ship to: ${addr}`,
+        ``,
+        `Status: AWAITING PAYMENT. Do not ship until it shows in Cash App.`,
+      ].join('\n'),
+    });
+  }
+
+  await sendEmail({
+    to: email,
+    subject: `Your Christian Xavier order ${ref}`,
+    text: [
+      `Thank you for your order, ${name.split(' ')[0]}.`,
+      ``,
+      `Item: ${product.name} x${quantity}`,
+      `Please pay ${amount} to $${CASHAPP_TAG} on Cash App.`,
+      `Pay link: ${cashAppLink(amountCents)}`,
+      ``,
+      `We match your payment to your order by the name on your Cash App account. If that name differs from the name on this order, reply to this email with your order reference.`,
+      `Order reference: ${ref}`,
+      ``,
+      `We ship as soon as your payment is confirmed. Unpaid orders are released after ${STALE_HOURS} hours.`,
+      stock?.status === 'preorder' ? `\n${product.preorderNote || 'This is a pre-order.'}` : '',
+    ].join('\n'),
+  });
+
+  return NextResponse.json({ ref, amountCents, payUrl: cashAppLink(amountCents) });
 }
