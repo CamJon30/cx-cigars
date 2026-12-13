@@ -401,8 +401,10 @@ export default function Home() {
               <div className="featured-product reveal" key={product.id}>
                 <div className="featured-product-image">
                   <img
-                    src="/images/cx-signature-lighter.jpg"
-                    alt="CX Signature Lighter — premium torch lighter with Christian Xavier emblem"
+                    <img
+                      src={product.image ? new URL(product.image).pathname : '/images/cx-signature-lighter.jpg'}
+                      alt={product.name}
+                    />
                   />
                   {isSoldOut ? (
                     <span className="preorder-badge">Sold Out</span>
