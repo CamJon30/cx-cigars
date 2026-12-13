@@ -28,7 +28,7 @@ export const products: Record<string, Product> = {
     description: 'Sleek matte finish with precision flame control. A statement piece for your collection.',
     price: 3599, // $35.99
     displayPrice: '$35.99',
-    image: 'https://christianxaviercigars.com/images/cx-signature-lighter.jpg',
+    image: 'https://christianxaviercigars.com/images/cx-matte-green-lighter.png',
     isPreorder: true,
     preorderNote: 'Product is ready for Pre-order!!',
   },
