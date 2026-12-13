@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { products } from '@/lib/products';
+import { CHECKOUT_MODE } from '@/lib/checkout-config';
+import CashAppCheckout from '@/components/CashAppCheckout';
 
 /* ─── SVG ICON COMPONENTS ─── */
 
@@ -185,8 +187,14 @@ export default function Home() {
   }, []);
 
   const [loadingProduct, setLoadingProduct] = useState<string | null>(null);
+  const [cashProduct, setCashProduct] = useState<string | null>(null);
 
   const handleBuy = async (productId: string) => {
+    // Cash App mode: collect the address on our site first, then send them to pay.
+    if (CHECKOUT_MODE === 'cashapp') {
+      setCashProduct(productId);
+      return;
+    }
     setLoadingProduct(productId);
     try {
       const response = await fetch('/api/checkout', {
@@ -430,6 +438,10 @@ export default function Home() {
           })}
         </div>
       </section>
+
+      {cashProduct && (
+        <CashAppCheckout productId={cashProduct} onClose={() => setCashProduct(null)} />
+      )}
 
       {/* ─── CONTACT ─── */}
       <section className="section contact-section" id="contact">

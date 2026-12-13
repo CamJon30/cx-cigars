@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { products } from '@/lib/products';
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 // Flat shipping in cents. Set to 0 to bake shipping into the product price
 // and always ship free (promo codes then only discount the product).
 const SHIPPING_AMOUNT = 0; // Shipping cost baked into product price
 export async function POST(request: NextRequest) {
+  if (process.env.NEXT_PUBLIC_CHECKOUT_MODE !== 'stripe') {
+    return NextResponse.json({ error: 'Checkout disabled' }, { status: 404 });
+  }
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
   try {
     const { productId } = await request.json();
     // Validate the product exists
