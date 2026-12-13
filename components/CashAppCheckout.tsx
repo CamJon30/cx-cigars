@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { products } from '@/lib/products';
 import { CASHAPP_TAG, formatCents } from '@/lib/checkout-config';
 
-type Props = { productId: string; onClose: () => void };
+type Props = { productId: string; preorder?: boolean; onClose: () => void };
 
 const field: React.CSSProperties = {
   width: '100%',
@@ -40,7 +40,7 @@ const outlineBtn: React.CSSProperties = {
   border: '1px solid var(--color-gold)',
 };
 
-export default function CashAppCheckout({ productId, onClose }: Props) {
+export default function CashAppCheckout({ productId, preorder = false, onClose }: Props) {
   const product = products[productId];
   const [step, setStep] = useState<'form' | 'pay'>('form');
   const [busy, setBusy] = useState(false);
@@ -106,7 +106,7 @@ export default function CashAppCheckout({ productId, onClose }: Props) {
               {product.name}
             </h2>
             <p style={{ color: 'var(--color-gold)', marginBottom: '0.25rem' }}>{product.displayPrice} + free shipping</p>
-            {product.isPreorder && (
+            {preorder && (
               <p style={{ color: 'var(--color-cream-muted)', fontSize: '0.85rem', marginBottom: '1rem' }}>
                 {product.preorderNote}
               </p>
@@ -154,8 +154,9 @@ export default function CashAppCheckout({ productId, onClose }: Props) {
               {formatCents(result.amountCents)}
             </p>
             <p style={{ color: 'var(--color-cream-muted)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-              to <strong>${CASHAPP_TAG}</strong> on Cash App. The exact amount is how we match your payment to your order,
-              so please do not round it. Your order reference is <strong>{result.ref}</strong>.
+              to <strong>${CASHAPP_TAG}</strong> on Cash App. We match your payment by the name on your
+              Cash App account, so if it differs from your order name, reply to your confirmation email
+              with your order reference, <strong>{result.ref}</strong>.
             </p>
             <a href={result.payUrl} target="_blank" rel="noopener noreferrer" style={goldBtn}>
               Open Cash App
