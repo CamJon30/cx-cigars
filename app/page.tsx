@@ -403,7 +403,6 @@ export default function Home() {
                   <img
                       src={product.image ? new URL(product.image).pathname : '/images/cx-signature-lighter.jpg'}
                       alt={product.name}
-                    />
                   />
                   {isSoldOut ? (
                     <span className="preorder-badge">Sold Out</span>
