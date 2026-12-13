@@ -401,7 +401,6 @@ export default function Home() {
               <div className="featured-product reveal" key={product.id}>
                 <div className="featured-product-image">
                   <img
-                    <img
                       src={product.image ? new URL(product.image).pathname : '/images/cx-signature-lighter.jpg'}
                       alt={product.name}
                     />
