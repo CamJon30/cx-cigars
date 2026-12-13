@@ -15,6 +15,8 @@ type Order = {
   address: { line1: string; line2?: string; city: string; state: string; zip: string };
   status: Status;
   tracking: string | null;
+  coupon_code: string | null;
+  discount_cents: number;
   created_at: string;
 };
 
@@ -138,6 +140,11 @@ export default function AdminPage() {
             <span style={{ fontSize: '1.4rem' }}>{money(o.amount_cents)}</span>
           </div>
           <p style={{ margin: '0.5rem 0' }}>{o.product_name} x{o.quantity}</p>
+          {o.coupon_code && (
+            <p style={{ margin: '0.25rem 0', color: 'var(--color-gold)', fontSize: '0.85rem' }}>
+              Promo {o.coupon_code}: -{money(o.discount_cents)}
+            </p>
+          )}
           <p style={{ margin: '0.25rem 0', color: 'var(--color-cream-muted)', fontSize: '0.9rem' }}>
             {o.name} | {o.email}{o.phone ? ` | ${o.phone}` : ''}
           </p>
