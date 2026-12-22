@@ -290,7 +290,7 @@ export default function Home() {
             </div>
             <div>
               <img
-                src="/images/cx-logo-round.png"
+                src="/images/cx-logo.png"
                 alt="Christian Xavier Cigars logo"
                 style={{ display: 'block', width: '100%', maxWidth: 440, height: 'auto', margin: '0 auto' }}
               />
