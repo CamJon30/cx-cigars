@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { products } from '@/lib/products';
+import ProductGrid from '@/components/ProductGrid';
 import { CHECKOUT_MODE } from '@/lib/checkout-config';
 import CashAppCheckout from '@/components/CashAppCheckout';
 
@@ -68,77 +68,6 @@ function IconSkool() {
     <svg viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
     </svg>
-  );
-}
-
-/* ─── WAITLIST FORM ─── */
-
-function WaitlistForm({ productId }: { productId: string }) {
-  const [email, setEmail] = useState('');
-  const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-    setState('loading');
-    try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId, email }),
-      });
-      if (response.ok) {
-        setState('success');
-      } else {
-        setState('error');
-      }
-    } catch (error) {
-      console.error('Waitlist error:', error);
-      setState('error');
-    }
-  };
-
-  if (state === 'success') {
-    return (
-      <p style={{ color: 'var(--color-gold)', fontSize: '0.9rem' }}>
-        You&apos;re on the list! We&apos;ll email you when it&apos;s back.
-      </p>
-    );
-  }
-
-  return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-      <input
-        type="email"
-        required
-        placeholder="Your email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        style={{
-          flex: '1 1 200px',
-          fontFamily: 'var(--font-body)',
-          fontSize: '0.9rem',
-          fontWeight: 300,
-          color: 'var(--color-cream)',
-          background: 'var(--color-bg)',
-          border: '1px solid var(--color-border)',
-          padding: '0.75rem 1rem',
-          outline: 'none',
-        }}
-      />
-      <button
-        type="submit"
-        disabled={state === 'loading'}
-        className="btn-buy"
-      >
-        {state === 'loading' ? 'Joining...' : 'Notify Me'}
-      </button>
-      {state === 'error' && (
-        <p style={{ color: 'var(--color-cream-muted)', fontSize: '0.8rem', width: '100%' }}>
-          Something went wrong. Please try again.
-        </p>
-      )}
-    </form>
   );
 }
 
@@ -392,50 +321,11 @@ export default function Home() {
             </p>
           </div>
 
-          {Object.values(products).map((product) => {
-            const status = stockStatus[product.id] || 'in-stock';
-            const isSoldOut = status === 'sold-out';
-            const isLowStock = status === 'low-stock';
-
-            return (
-              <div className="featured-product reveal" key={product.id}>
-                <div className="featured-product-image">
-                  <img
-                      src={product.image ? new URL(product.image).pathname : '/images/cx-signature-lighter.jpg'}
-                      alt={product.name}
-                  />
-                  {isSoldOut ? (
-                    <span className="preorder-badge">Sold Out</span>
-                  ) : isLowStock ? (
-                    <span className="preorder-badge">Almost Gone</span>
-                  ) : status === 'preorder' ? (
-                    <span className="preorder-badge">{product.preorderNote}</span>
-                  ) : null}
-                </div>
-                <div className="featured-product-details">
-                  <p className="section-label">Featured</p>
-                  <h3 className="featured-product-name">{product.name}</h3>
-                  <div className="divider" />
-                  <p className="featured-product-desc">{product.description}</p>
-
-                  {isSoldOut ? (
-                    <WaitlistForm productId={product.id} />
-                  ) : (
-                    <div className="featured-product-bottom">
-                      <span className="featured-product-price">{product.displayPrice}</span>
-                      <button
-                        className="btn-buy"
-                        onClick={() => handleBuy(product.id)}
-                        disabled={loadingProduct === product.id}
-                      >
-                        {loadingProduct === product.id ? 'Loading...' : 'Buy Now'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          <ProductGrid
+            stockStatus={stockStatus}
+            loadingProduct={loadingProduct}
+            onBuy={handleBuy}
+          />
         </div>
       </section>
 
