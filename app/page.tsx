@@ -288,11 +288,11 @@ export default function Home() {
                 intentionality, craftsmanship, and community.
               </p>
             </div>
-            <div className="about-image-wrapper">
+            <div>
               <img
-                src="/images/cx-logo.png"
+                src="/images/cx-logo-round.png"
                 alt="Christian Xavier Cigars logo"
-                style={{ objectFit: 'contain', background: 'var(--color-bg)' }}
+                style={{ display: 'block', width: '100%', maxWidth: 440, height: 'auto', margin: '0 auto' }}
               />
             </div>
           </div>
