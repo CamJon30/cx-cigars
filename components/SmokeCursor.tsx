@@ -67,8 +67,8 @@ export default function SmokeCursor() {
       frame = puffs.length ? requestAnimationFrame(draw) : 0;
     };
 
-    const move = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
+    const move = (e: { clientX: number; clientY: number; pointerType?: string }) => {
+      if (e.pointerType === "touch") return; // fingers are handled below
       const from = last ?? { x: e.clientX, y: e.clientY };
       const dx = e.clientX - from.x;
       const dy = e.clientY - from.y;
@@ -90,10 +90,21 @@ export default function SmokeCursor() {
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
+    // Touch events keep firing while the page scrolls
+    const touch = (e: TouchEvent) => move(e.touches[0]);
+    const touchStart = (e: TouchEvent) => {
+      last = null; // no streak from the previous tap
+      touch(e);
+    };
+
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("touchmove", touch, { passive: true });
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", move);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchmove", touch);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
     };
