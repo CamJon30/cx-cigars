@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import ProductGrid from '@/components/ProductGrid';
 import { CHECKOUT_MODE } from '@/lib/checkout-config';
 import CashAppCheckout from '@/components/CashAppCheckout';
+import SmokeCursor from "@/components/SmokeCursor";
 
 /* ─── SVG ICON COMPONENTS ─── */
 
@@ -149,6 +150,7 @@ export default function Home() {
 
   return (
     <>
+      <SmokeCursor />
       {/* ─── NAVIGATION ─── */}
       <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="nav-inner">
